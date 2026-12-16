@@ -28,6 +28,8 @@ enum tap_dance_codes {
   DANCE_5,
 };
 
+#define DUAL_FUNC_0 LT(5, KC_F23)
+#define DUAL_FUNC_1 LT(7, KC_F20)
 
 //===CUSTOM CODE START==========================================================
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
@@ -109,7 +111,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_TRANSPARENT, KC_0,           KC_4,           KC_5,           KC_6,           KC_PLUS,        KC_ASTR,                                                                        KC_TRANSPARENT, KC_LEFT,        KC_DOWN,        KC_UP,          KC_RIGHT,       KC_APPLICATION, KC_INSERT,      
     KC_TRANSPARENT, KC_0,           KC_1,           KC_2,           KC_3,           KC_CIRC,                                        KC_HOME,        KC_PGDN,        KC_PAGE_UP,     KC_END,         KC_TRANSPARENT, KC_TRANSPARENT, 
     KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT,                                                                                                 KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT, 
-    KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT,                 KC_TRANSPARENT, LSFT(KC_ENTER), KC_SPACE
+    KC_TRANSPARENT, KC_TRANSPARENT, KC_TRANSPARENT,                 KC_TRANSPARENT, DUAL_FUNC_0,    DUAL_FUNC_1
   ),
   [3] = LAYOUT_moonlander(
     KC_TRANSPARENT, KC_EXLM,        KC_AT,          KC_HASH,        KC_DLR,         KC_PERC,        KC_TRANSPARENT,                                 KC_TRANSPARENT, KC_CIRC,        KC_AMPR,        KC_ASTR,        KC_LPRN,        KC_RPRN,        KC_TRANSPARENT, 
@@ -561,6 +563,36 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     break;
 
+    case DUAL_FUNC_0:
+      if (record->tap.count > 0) {
+        if (record->event.pressed) {
+          register_code16(LSFT(KC_ENTER));
+        } else {
+          unregister_code16(LSFT(KC_ENTER));
+        }
+      } else {
+        if (record->event.pressed) {
+          layer_on(3);
+        } else {
+          layer_off(3);
+        }  
+      }  
+      return false;
+    case DUAL_FUNC_1:
+      if (record->tap.count > 0) {
+        if (record->event.pressed) {
+          register_code16(RSFT(KC_SPACE));
+        } else {
+          unregister_code16(RSFT(KC_SPACE));
+        }
+      } else {
+        if (record->event.pressed) {
+          register_code16(KC_RIGHT_SHIFT);
+        } else {
+          unregister_code16(KC_RIGHT_SHIFT);
+        }  
+      }  
+      return false;
     case RGB_SLD:
         if (rawhid_state.rgb_control) {
             return false;
